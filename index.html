@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadHunter — Prospecta sin vos</title>
+<meta name="description" content="LeadHunter: el agente de IA que busca, contacta, conversa y agenda reuniones en LinkedIn las 24 horas, sin intervención humana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="particulas" aria-hidden="true"></canvas>
+
+<!-- Avatares ilustrados del elenco ficticio. Son dibujos, no fotos de personas
+     reales: la demo no puede contener ni una imagen de nadie de verdad. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="av-mr" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="32" fill="#24403c"/>
+      <path d="M9 62c0-12 10-18 23-18s23 6 23 18z" fill="#0f9e8e"/>
+      <circle cx="32" cy="27" r="12" fill="#e0a882"/>
+      <path d="M32 10c-9 0-15 7-15 16v13c0 2 2 3 4 2V27c0-6 5-11 11-11s11 5 11 11v14c2 1 4 0 4-2V26c0-9-6-16-15-16z" fill="#3d2a22"/>
+    </symbol>
+    <symbol id="av-df" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="32" fill="#1f3340"/>
+      <path d="M9 62c0-12 10-18 23-18s23 6 23 18z" fill="#38566b"/>
+      <circle cx="32" cy="27" r="12" fill="#d69a72"/>
+      <path d="M20 27a12 12 0 0124 0c1-11-5-16-12-16s-13 5-12 16z" fill="#2b211c"/>
+      <path d="M23 33c1 6 5 10 9 10s8-4 9-10c-3 2-6 3-9 3s-6-1-9-3z" fill="#2b211c" opacity=".55"/>
+    </symbol>
+    <symbol id="av-vo" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="32" fill="#3a2b33"/>
+      <path d="M9 62c0-12 10-18 23-18s23 6 23 18z" fill="#8c4a5e"/>
+      <circle cx="32" cy="27" r="12" fill="#efc09a"/>
+      <path d="M32 10c-10 0-16 7-16 17 0 5 1 9 3 12 1 1 3 0 3-2V28c0-6 4-11 10-11s10 5 10 11v9c0 2 2 3 3 2 2-3 3-7 3-12 0-10-6-17-16-17z" fill="#7a5230"/>
+    </symbol>
+    <symbol id="av-ti" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="32" fill="#2c3234"/>
+      <path d="M9 62c0-12 10-18 23-18s23 6 23 18z" fill="#5b6569"/>
+      <circle cx="32" cy="27" r="12" fill="#e8b795"/>
+      <path d="M20 26a12 12 0 0124 0c1-10-5-15-12-15s-13 5-12 15z" fill="#8a6b45"/>
+    </symbol>
+    <symbol id="av-cd" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="32" fill="#2f3a2b"/>
+      <path d="M9 62c0-12 10-18 23-18s23 6 23 18z" fill="#6f7d47"/>
+      <circle cx="32" cy="27" r="12" fill="#a9714c"/>
+      <path d="M32 9c-10 0-17 7-17 16 0 4 2 7 4 9 1-2 0-5 1-8 2-5 6-8 12-8s10 3 12 8c1 3 0 6 1 8 2-2 4-5 4-9 0-9-7-16-17-16z" fill="#1f1713"/>
+    </symbol>
+    <symbol id="isotipo-ingenieria" viewBox="0 0 512 512">
+      <path d="M456.88,229.81 Q472.00,256.00 456.88,282.19 L379.12,416.87 Q364.00,443.06 333.76,443.06 L178.24,443.06 Q148.00,443.06 132.88,416.87 L55.12,282.19 Q40.00,256.00 55.12,229.81 L132.88,95.13 Q148.00,68.94 178.24,68.94 L333.76,68.94 Q364.00,68.94 379.12,95.13 Z" fill="#0F9E8E"/>
+      <path transform="translate(164.59,327.54)" d="M13.9104 0.0V-98.565H38.949V0.0ZM26.4298 -110.091Q19.6733 -110.091 15.0034 -114.463Q10.3334 -118.835 10.3334 -125.988Q10.3334 -133.142 15.0034 -137.514Q19.6733 -141.886 26.4298 -141.886Q33.385 -141.886 37.9555 -137.514Q42.5261 -133.142 42.5261 -125.988Q42.5261 -118.835 37.9555 -114.463Q33.385 -110.091 26.4298 -110.091Z" fill="#FFFFFF"/>
+      <path transform="translate(164.59,327.54)" d="M60.4109 0.0 96.9754 -139.104H142.681L179.245 0.0H152.22L144.668 -30.603H94.988L87.437 0.0ZM101.148 -54.847H138.508L121.617 -122.61H118.04Z" fill="#FFFFFF"/>
+      <circle cx="472.00" cy="256.00" r="29.16" fill="#FFFFFF"/><circle cx="472.00" cy="256.00" r="16.20" fill="#0B7A6E"/>
+      <circle cx="148.00" cy="443.06" r="29.16" fill="#FFFFFF"/><circle cx="148.00" cy="443.06" r="16.20" fill="#0B7A6E"/>
+      <circle cx="148.00" cy="68.94" r="29.16" fill="#FFFFFF"/><circle cx="148.00" cy="68.94" r="16.20" fill="#0B7A6E"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="ing-full" title="Powered by IngenierIA · HCG">
+        <div class="ing-badge">
+          <svg class="ing-3d" viewBox="0 0 512 512" aria-hidden="true"><use href="#isotipo-ingenieria"/></svg>
+        </div>
+        <div class="ing-text">
+          <div>Ingenier<span>IA</span></div>
+          <small>Powered by HCG</small>
+        </div>
+      </div>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <a href="#top" class="logo" aria-label="LeadHunter — inicio">
+        <span class="logo-text">Lead<span class="logo-thin">Hunter</span></span>
+        <span class="logo-bar"></span>
+      </a>
+    </div>
+    <nav class="nav-links">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#capacidades">Capacidades</a>
+      <a href="#ahorro">Ahorro</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#recorrido" class="btn btn-primary btn-sm">Entrar al panel</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="chip">
+          <span class="chip-dot"></span>
+          Prospección B2B autónoma en LinkedIn
+        </span>
+        <h1 class="hero-title">Prospecta<br><span class="grad-text">sin vos.</span></h1>
+        <p class="hero-sub">
+          Busca, contacta, conversa y agenda reuniones en LinkedIn las 24 horas.
+          Vos te enterás cuando hay una reunión en el calendario.
+        </p>
+        <p class="hero-note">
+          Pensado para negocios B2B: LinkedIn es la red donde está el que decide
+          &mdash;dueños, socios, gerentes&mdash;, no el consumidor final.
+        </p>
+        <div class="hero-cta">
+          <a href="#como-funciona" class="btn btn-primary">
+            Ver cómo funciona
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <span class="hero-cta-hint">No necesitás instalar nada.</span>
+        </div>
+        <ul class="hero-checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Sin intervención humana</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Disponible 24/7</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Habla como una persona</li>
+        </ul>
+      </div>
+
+      <div class="hero-widget">
+        <div class="widget-glow"></div>
+        <div class="widget-card">
+          <div class="widget-header">
+            <div class="widget-avatar">MR</div>
+            <div>
+              <div class="widget-name">Martina Rossi</div>
+              <div class="widget-role">Directora de Operaciones · Consultora Meridiano</div>
+            </div>
+            <span class="widget-live" id="widget-live">
+              <span class="live-dot"></span>Sin intervención humana
+            </span>
+          </div>
+          <div class="widget-body" id="chat-body"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats" id="stats">
+    <div class="stats-band">
+      <div class="stat" data-target="24" data-suffix="/7" data-format="int">
+        <div class="stat-num"><span class="stat-val">0</span><span class="stat-suf"></span></div>
+        <div class="stat-label">Siempre disponible</div>
+        <div class="stat-hint">Ni feriados ni horarios</div>
+      </div>
+      <div class="stat" data-target="13" data-suffix="" data-format="int">
+        <div class="stat-num"><span class="stat-val">0</span><span class="stat-suf"></span></div>
+        <div class="stat-label">Automatismos corriendo solos</div>
+        <div class="stat-hint">De la búsqueda a la reunión</div>
+      </div>
+      <div class="stat" data-target="18" data-suffix="/día" data-format="int">
+        <div class="stat-num"><span class="stat-val">0</span><span class="stat-suf"></span></div>
+        <div class="stat-label">Contactos con cadencia humana</div>
+        <div class="stat-hint">Sin quemar la cuenta</div>
+      </div>
+      <div class="stat" data-target="0" data-suffix="" data-format="int">
+        <div class="stat-num"><span class="stat-val">0</span><span class="stat-suf"></span></div>
+        <div class="stat-label">Clicks para que avance el ciclo</div>
+        <div class="stat-hint">Buscar, contactar, agendar: solo</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANTES / DESPUÉS ============ -->
+  <section class="ad" id="antes-despues">
+    <div class="section-head">
+      <p class="eyebrow">El cambio</p>
+      <h2>Lo mismo de siempre, hecho distinto</h2>
+    </div>
+    <div class="ad-grid">
+      <div class="ad-col ad-before">
+        <div class="ad-col-label">Prospección manual</div>
+        <ul>
+          <li>Buscar prospectos a mano, uno por uno</li>
+          <li>Escribir cada mensaje desde cero</li>
+          <li>Anotar en una planilla que nadie actualiza</li>
+          <li>Olvidar el seguimiento a los tres días</li>
+          <li>Coordinar la reunión a los mensajes cruzados</li>
+          <li>Un vendedor cubre 8 horas, 5 días</li>
+        </ul>
+      </div>
+      <div class="ad-col ad-after">
+        <div class="ad-col-label">Con LeadHunter</div>
+        <ul>
+          <li>Busca y segmenta solo, por rubro y cargo</li>
+          <li>Redacta un mensaje distinto para cada perfil</li>
+          <li>Cada estado se actualiza solo en el kanban</li>
+          <li>Hace seguimiento automático hasta que responden</li>
+          <li>Manda el link de reserva y confirma la reunión solo</li>
+          <li>Cubre 24 horas, 7 días, sin descanso</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CÓMO FUNCIONA ============ -->
+  <section class="how" id="como-funciona">
+    <div class="section-head">
+      <p class="eyebrow">El circuito</p>
+      <h2>Cinco pasos, sin que nadie los dispare</h2>
+      <p class="section-sub">De la búsqueda en LinkedIn a la reunión en tu calendario.</p>
+    </div>
+    <div class="how-track">
+      <div class="how-step">
+        <div class="how-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <h3>Buscar</h3>
+        <p>Segmenta por rubro, cargo y ubicación, y analiza cada perfil con IA.</p>
+        <span class="how-data">Lee el último posteo antes de escribir</span>
+      </div>
+      <div class="how-step">
+        <div class="how-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+        </div>
+        <h3>Contactar</h3>
+        <p>Envía la solicitud de conexión con cadencia humana, nunca en bloque.</p>
+        <span class="how-data">1 invitación cada 20-40 min, L-V 9 a 19 hs</span>
+      </div>
+      <div class="how-step">
+        <div class="how-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3>Conversar</h3>
+        <p>Sostiene la conversación, responde dudas y detecta interés real.</p>
+        <span class="how-data">Escala a un humano si preguntan precio o contrato</span>
+      </div>
+      <div class="how-step">
+        <div class="how-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <h3>Agendar</h3>
+        <p>Cuando hay intención real, manda el link y confirma el horario.</p>
+        <span class="how-data">La reunión queda registrada sola</span>
+      </div>
+      <div class="how-step">
+        <div class="how-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <h3>Recordar</h3>
+        <p>Avisa antes de la reunión para que nadie llegue tarde ni falte.</p>
+        <span class="how-data">Recordatorio automático, sin que nadie lo dispare</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAPACIDADES ============ -->
+  <section class="features" id="capacidades">
+    <div class="section-head">
+      <p class="eyebrow">Capacidades</p>
+      <h2>Lo que LeadHunter hace por vos</h2>
+    </div>
+
+    <div class="features-groups">
+      <div class="features-group">
+        <h3 class="group-title">Consigue</h3>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <h4>Búsqueda segmentada</h4>
+          <p>Por rubro, cargo y ubicación, sin cargar nada a mano.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <h4>Analiza cada perfil con IA</h4>
+          <p>Cargo, experiencia y actividad reciente, antes de escribir una sola línea.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+          <h4>Mensaje distinto por persona</h4>
+          <p>Nunca el mismo texto dos veces: cada apertura referencia al perfil real.</p>
+        </div>
+      </div>
+
+      <div class="features-group">
+        <h3 class="group-title">Conversa</h3>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h4>Sostiene el ida y vuelta</h4>
+          <p>Como una persona del equipo, sin sonar a bot ni repetirse.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></div>
+          <h4>Sigue a quien no respondió</h4>
+          <p>Reintenta con tiempos configurables, sin insistir de más.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+          <h4>Sabe cuándo escalar</h4>
+          <p>Reconoce precio, contrato o un caso puntual, y te lo deja a vos.</p>
+        </div>
+      </div>
+
+      <div class="features-group">
+        <h3 class="group-title">Cierra y ordena</h3>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <h4>Agenda y registra sola</h4>
+          <p>Reunión confirmada directo en tu calendario, sin ida y vuelta.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+          <h4>Recordatorio automático</h4>
+          <p>Sale solo antes de la reunión, sin que nadie lo dispare.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></div>
+          <h4>Kanban que se mueve solo</h4>
+          <p>Nuevos, invitados, respondieron, reunión: sin cargar nada a mano.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AUTÓNOMO, PERO NO CIEGO ============ -->
+  <section class="guardrails" id="autonomo">
+    <div class="guardrails-card">
+      <div class="guardrails-copy">
+        <p class="eyebrow eyebrow-light">Autonomía con criterio</p>
+        <h2>Actúa solo. Sabe cuándo no debería.</h2>
+        <p>
+          LeadHunter contacta, conversa, hace seguimiento y agenda sin que nadie
+          intervenga. Pero reconoce las dos señales que importan de verdad:
+          cuando el prospecto pregunta algo que merece una respuesta humana
+          &mdash;precio, contrato, un caso puntual&mdash; y cuando ya hay una
+          reunión confirmada. Ahí, y solo ahí, te avisa.
+        </p>
+      </div>
+      <div class="guardrails-badges">
+        <div class="g-badge">
+          <span class="g-badge-label">Escala a humano</span>
+          <span class="g-badge-value">solo con precio o contrato</span>
+        </div>
+        <div class="g-badge">
+          <span class="g-badge-label">Te avisa</span>
+          <span class="g-badge-value">cuando hay reunión agendada</span>
+        </div>
+        <div class="g-badge">
+          <span class="g-badge-label">Todo lo demás</span>
+          <span class="g-badge-value">lo resuelve solo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APRENDE DE CADA CONVERSACIÓN ============ -->
+  <section class="learn" id="aprende">
+    <div class="section-head">
+      <p class="eyebrow">Mejora continua</p>
+      <h2>La mayoría de los agentes de IA repiten<br>el mismo error para siempre. Este no.</h2>
+      <p class="section-sub">
+        Todas las semanas, LeadHunter revisa sus propias conversaciones,
+        encuentra el patrón detrás de lo que no funcionó y ajusta su propio
+        guion de venta &mdash;solo, sin que nadie le enseñe a mano&mdash; para
+        cerrar más reuniones la semana siguiente.
+      </p>
+    </div>
+
+    <div class="learn-steps">
+      <div class="learn-step">
+        <span class="learn-num">01</span>
+        <h3>Escucha</h3>
+        <p>Relee todas las conversaciones de la semana: quién respondió, quién no, dónde se enfrió el hilo.</p>
+      </div>
+      <div class="learn-step">
+        <span class="learn-num">02</span>
+        <h3>Diagnostica</h3>
+        <p>Un patrón solo cuenta si se repite en varios casos y tiene una causa identificada. Nunca un caso aislado.</p>
+      </div>
+      <div class="learn-step">
+        <span class="learn-num">03</span>
+        <h3>Mejora</h3>
+        <p>Ajusta su propio guion de venta y te deja ver el antes y el después de la conversación regenerada.</p>
+      </div>
+    </div>
+
+    <div class="learn-proof">
+      <div class="proof-head">
+        <span class="proof-tag">Revisión semanal &middot; automática</span>
+        <span class="proof-pattern">Patrón detectado en 4 conversaciones</span>
+      </div>
+      <div class="proof-body">
+        <div class="proof-col">
+          <span class="proof-label proof-label-before">Antes</span>
+          <p>&ldquo;Ayudamos a intervenir el sistema que usan hoy para gestionar proyectos.&rdquo;</p>
+          <span class="proof-note">3 de 4 leads respondieron pensando que era soporte técnico.</span>
+        </div>
+        <div class="proof-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </div>
+        <div class="proof-col">
+          <span class="proof-label proof-label-after">Después</span>
+          <p>&ldquo;Ayudamos a ordenar cómo tu equipo decide y hace seguimiento de cada proyecto.&rdquo;</p>
+          <span class="proof-note">Aplicado solo. Sin confusión en las siguientes conversaciones.</span>
+        </div>
+      </div>
+    </div>
+    <p class="learn-close">Cuantas más conversaciones tiene, mejor vende. Solo.</p>
+  </section>
+
+  <!-- ============ RECORRIDO POR LA APP ============ -->
+  <section class="tour" id="recorrido">
+    <div class="section-head">
+      <p class="eyebrow">Por dentro</p>
+      <h2>Así se ve el panel</h2>
+      <p class="section-sub">Datos ilustrativos &mdash; nombres y empresas de ejemplo.</p>
+    </div>
+
+    <div class="tour-frame">
+      <div class="tour-bar">
+        <span class="tour-dot"></span><span class="tour-dot"></span><span class="tour-dot"></span>
+        <span class="tour-url">panel.leadhunter.app</span>
+      </div>
+      <div class="tour-body">
+        <nav class="tour-tabs" role="tablist">
+          <button class="tour-tab" data-tab="busqueda" role="tab">Búsqueda</button>
+          <button class="tour-tab" data-tab="leads" role="tab">Leads</button>
+          <button class="tour-tab active" data-tab="detalle" role="tab">Análisis IA</button>
+          <button class="tour-tab" data-tab="inbox" role="tab">Inbox</button>
+          <button class="tour-tab" data-tab="contactos" role="tab">Contactos</button>
+          <button class="tour-tab" data-tab="campanias" role="tab">Campañas</button>
+          <button class="tour-tab" data-tab="ajustes" role="tab">Ajustes</button>
+        </nav>
+
+        <div class="tour-panels">
+
+          <div class="tour-panel" data-panel="busqueda">
+            <div class="mock-search">
+              <div class="mock-field">
+                <label>Rubro</label>
+                <div class="mock-chips">
+                  <span class="mock-chip active">Consultoría</span>
+                  <span class="mock-chip">Agencia</span>
+                  <span class="mock-chip">Servicios profesionales</span>
+                </div>
+              </div>
+              <div class="mock-field">
+                <label>Cargos <em>4 de 6</em></label>
+                <div class="mock-chips">
+                  <span class="mock-chip active">Dueño <b>&times;</b></span>
+                  <span class="mock-chip active">Socio <b>&times;</b></span>
+                  <span class="mock-chip active">Gerente General <b>&times;</b></span>
+                  <span class="mock-chip active">Director <b>&times;</b></span>
+                </div>
+              </div>
+              <div class="mock-2col">
+                <div class="mock-field">
+                  <label>Ubicación</label>
+                  <div class="mock-input">Buenos Aires, Argentina</div>
+                </div>
+                <div class="mock-field">
+                  <label>Cantidad de leads</label>
+                  <div class="mock-slider"><span class="mock-slider-fill"></span><span class="mock-slider-knob"></span></div>
+                  <div class="mock-slider-val">20 perfiles</div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm mock-btn">Buscar leads</button>
+              <p class="mock-hint">Analiza cada perfil con IA y redacta el mensaje de apertura.</p>
+            </div>
+          </div>
+
+          <div class="tour-panel" data-panel="leads">
+            <div class="mock-kanban">
+              <div class="mock-col">
+                <div class="mock-col-head">Nuevos <span>2</span></div>
+                <article class="mock-lead">
+                  <div class="mock-lead-top">
+                    <svg class="mock-photo"><use href="#av-ti"/></svg>
+                    <div><b>Tomás Iriarte</b><small>Director Comercial · Estudio Nortec</small></div>
+                  </div>
+                  <div class="mock-loc">Córdoba, Argentina</div>
+                  <div class="mock-ia"><span class="ia-spark">&#10022;</span>Estudio de 12 personas que crecio rapido, sin procesos documentados.</div>
+                </article>
+                <article class="mock-lead">
+                  <div class="mock-lead-top">
+                    <svg class="mock-photo"><use href="#av-cd"/></svg>
+                    <div><b>Camila Duarte</b><small>Head of Delivery · Consultora Ánima</small></div>
+                  </div>
+                  <div class="mock-loc">Montevideo, Uruguay</div>
+                </article>
+              </div>
+
+              <div class="mock-col">
+                <div class="mock-col-head">Invitados <span>1</span></div>
+                <article class="mock-lead">
+                  <div class="mock-lead-top">
+                    <svg class="mock-photo"><use href="#av-mr"/></svg>
+                    <div><b>Martina Rossi</b><small>Directora de Operaciones · Consultora Meridiano</small></div>
+                  </div>
+                  <div class="mock-loc">Buenos Aires, Argentina</div>
+                  <div class="mock-badge badge-neutral">&#10003; Mensaje enviado, sin respuesta</div>
+                </article>
+              </div>
+
+              <div class="mock-col">
+                <div class="mock-col-head">Respondieron <span>1</span></div>
+                <article class="mock-lead mock-card-hl">
+                  <div class="mock-lead-top">
+                    <svg class="mock-photo"><use href="#av-df"/></svg>
+                    <div><b>Diego Ferreyra</b><small>Socio Fundador · Agencia Kalma</small></div>
+                  </div>
+                  <div class="mock-said"><span>Dijo el lead</span><p>Me interesa pero estamos con el año cerrado. Cuanto sale un diagnostico?</p></div>
+                  <div class="mock-badge badge-amber">&#9888; Revisar y aprobar</div>
+                </article>
+              </div>
+
+              <div class="mock-col">
+                <div class="mock-col-head">Reunión <span>1</span></div>
+                <article class="mock-lead mock-card-ok">
+                  <div class="mock-lead-top">
+                    <svg class="mock-photo"><use href="#av-vo"/></svg>
+                    <div><b>Valeria Ocampo</b><small>Gerenta de Proyectos · Grupo Sendero</small></div>
+                  </div>
+                  <div class="mock-badge badge-teal">&#128197; 18 ago, 11:00</div>
+                  <div class="mock-badge badge-neutral">&#10003; 4 enviados · 3 recibidos</div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="tour-panel active" data-panel="detalle">
+            <div class="mock-detail">
+              <div class="mock-detail-head">
+                <svg class="mock-photo mock-photo-lg"><use href="#av-mr"/></svg>
+                <div>
+                  <b>Martina Rossi</b>
+                  <small>Directora de Operaciones · Consultora Meridiano</small>
+                  <span class="mock-loc">Buenos Aires, Argentina</span>
+                </div>
+                <span class="mock-linkedin">Ver perfil en LinkedIn</span>
+              </div>
+
+              <section class="mock-ia-box">
+                <h5><span class="ia-spark">&#10022;</span> Análisis IA</h5>
+                <p>Dirige operaciones en una consultora de 25 personas enfocada en gestion de proyectos para clientes corporativos. Seis años en la empresa, creció desde coordinación.</p>
+                <p class="mock-ia-why">Publicó sobre la dificultad de escalar el equipo sin perder calidad en las entregas: es exactamente el dolor que resuelve un diagnóstico de procesos.</p>
+              </section>
+
+              <section class="mock-post">
+                <h5>&#10077; Su último post</h5>
+                <blockquote>Sumamos 4 personas al equipo este trimestre y lo más difícil no fue encontrarlas, fue que todos entiendan cómo trabajamos. Estamos reescribiendo procesos que nunca estuvieron escritos.</blockquote>
+              </section>
+
+              <section class="mock-msg">
+                <h5>Mensaje generado</h5>
+                <div class="mock-msg-box">Martina, vi tu post sobre sumar 4 personas y reescribir procesos que nunca estuvieron escritos. Nos pasa con casi todas las consultoras que crecen rapido: el conocimiento vive en la cabeza de dos o tres personas. Trabajamos justamente en ordenar eso y dejarlo documentado, para que el equipo opere sin depender de nadie en particular. Te interesa que lo veamos en 15 minutos esta semana?</div>
+                <div class="mock-msg-actions">
+                  <span class="mock-btn-solid">Copiar mensaje</span>
+                  <span class="mock-btn-ghost">Abrir LinkedIn</span>
+                  <span class="mock-btn-ghost">&#8635; Regenerar</span>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="tour-panel" data-panel="inbox">
+            <div class="mock-inbox-wrap">
+              <div class="mock-inbox">
+                <div class="mock-inbox-msg out">Diego, vi que en Agencia Kalma vienen sumando clientes corporativos. Como estan manejando hoy la coordinacion entre equipos?</div>
+                <div class="mock-inbox-msg in">Hola! Se nos complica, cada cuenta tiene su propio circuito</div>
+                <div class="mock-inbox-msg out">Es lo mas comun en agencias que crecen. Armamos un diagnostico corto para mapear donde se pierde tiempo. Te sirve verlo esta semana?</div>
+                <div class="mock-inbox-msg in">Me interesa pero estamos con el año cerrado. Cuanto sale un diagnostico?</div>
+              </div>
+
+              <div class="mock-pending">
+                <h5>&#9993; Respuesta lista para revisar</h5>
+                <span class="mock-flag">&#9888; Preguntó algo fuera de guion: revisá antes de mandar</span>
+                <div class="mock-msg-box">Diego, entiendo lo del cierre de año. El diagnostico lo armamos segun el tamaño del equipo, asi que prefiero pasarte un numero real y no uno inventado. Te acerco la propuesta esta semana y lo vemos con calma en enero?</div>
+                <div class="mock-msg-actions">
+                  <span class="mock-btn-solid">Aprobar y enviar</span>
+                  <span class="mock-pending-note">Podés editarla antes de aprobar.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tour-panel" data-panel="contactos">
+            <div class="mock-list">
+              <div class="mock-row"><svg class="mock-photo"><use href="#av-mr"/></svg><div><b>Martina Rossi</b><small>Directora de Operaciones · Consultora Meridiano</small></div><span class="mock-status status-invitado">Invitado</span></div>
+              <div class="mock-row"><svg class="mock-photo"><use href="#av-df"/></svg><div><b>Diego Ferreyra</b><small>Socio Fundador · Agencia Kalma</small></div><span class="mock-status status-respondio">Respondió</span></div>
+              <div class="mock-row"><svg class="mock-photo"><use href="#av-ti"/></svg><div><b>Tomás Iriarte</b><small>Director Comercial · Estudio Nortec</small></div><span class="mock-status status-nuevo">Nuevo</span></div>
+              <div class="mock-row"><svg class="mock-photo"><use href="#av-cd"/></svg><div><b>Camila Duarte</b><small>Head of Delivery · Consultora Ánima</small></div><span class="mock-status status-nuevo">Nuevo</span></div>
+              <div class="mock-row"><svg class="mock-photo"><use href="#av-vo"/></svg><div><b>Valeria Ocampo</b><small>Gerenta de Proyectos · Grupo Sendero</small></div><span class="mock-status status-reunion">Reunión</span></div>
+            </div>
+          </div>
+
+          <div class="tour-panel" data-panel="campanias">
+            <div class="mock-campaign">
+              <div class="mock-campaign-head">
+                <b>Consultoras LATAM &mdash; Q3</b>
+                <span class="mock-tag">Activa</span>
+              </div>
+              <div class="mock-campaign-stats">
+                <div><span>24</span>contactados esta semana</div>
+                <div><span>6</span>respondieron</div>
+                <div><span>2</span>reuniones agendadas</div>
+              </div>
+              <div class="mock-campaign-list">
+                <div class="mock-row"><svg class="mock-photo"><use href="#av-cd"/></svg><div><b>Camila Duarte</b><small>Mensaje generado, listo para enviar</small></div><span class="mock-status status-respondio">Aprobar</span></div>
+                <div class="mock-row"><svg class="mock-photo"><use href="#av-ti"/></svg><div><b>Tomás Iriarte</b><small>Contactado hace 2 días</small></div><span class="mock-status status-nuevo">En curso</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tour-panel" data-panel="ajustes">
+            <div class="mock-settings">
+              <div class="mock-field"><label>Oferta</label><div class="mock-textarea">Consultoría de procesos, calidad y reingeniería con IA: diagnóstico, auditoría y automatización a medida.</div></div>
+              <div class="mock-2col">
+                <div class="mock-field"><label>Nicho</label><div class="mock-input">Agencias y consultoras</div></div>
+                <div class="mock-field"><label>Idioma</label><div class="mock-input">Español</div></div>
+              </div>
+              <div class="mock-2col">
+                <div class="mock-field"><label>Contactos por día</label><div class="mock-input">18</div></div>
+                <div class="mock-field"><label>Ventana horaria</label><div class="mock-input">L-V 9:00 a 19:00</div></div>
+              </div>
+              <p class="mock-hint">Cambiás la oferta o el nicho acá y todo el sistema se adapta, sin tocar código.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AHORRO ============ -->
+  <section class="savings" id="ahorro">
+    <div class="section-head">
+      <p class="eyebrow">El ahorro</p>
+      <h2>Un vendedor cubre 168 horas al mes.<br>Esto cubre 720.</h2>
+    </div>
+
+    <div class="savings-table">
+      <div class="savings-row savings-head">
+        <span></span>
+        <span>Vendedor humano</span>
+        <span>LeadHunter</span>
+      </div>
+      <div class="savings-row">
+        <span>Costo mensual</span>
+        <span>USD 1.000 <small>(sueldo promedio de referencia)</small></span>
+        <span class="hl">USD 500 <small>suscripción, sin costos ocultos</small></span>
+      </div>
+      <div class="savings-row">
+        <span>Cobertura</span>
+        <span>8 h &times; 21 días hábiles <small>= 168 h por mes</small></span>
+        <span class="hl">24 h &times; 30 días <small>= 720 h por mes</small></span>
+      </div>
+      <div class="savings-row">
+        <span>Contactos por día</span>
+        <span>Variable, se cansa</span>
+        <span class="hl">18/día, cadencia constante</span>
+      </div>
+      <div class="savings-row">
+        <span>Seguimientos olvidados</span>
+        <span>Frecuente</span>
+        <span class="hl">Ninguno, automático</span>
+      </div>
+      <div class="savings-row">
+        <span>Tiempo de arranque</span>
+        <span>Semanas de selección y capacitación</span>
+        <span class="hl">Minutos, configurado desde Ajustes</span>
+      </div>
+    </div>
+
+    <div class="savings-impact">
+      <p class="impact-label">El impacto real: un equipo, no una persona</p>
+      <div class="impact-row">
+        <div class="impact-side">
+          <span class="impact-num">USD 5.000<small>/mes</small></span>
+          <span class="impact-desc">5 vendedores &times; USD 1.000</span>
+        </div>
+        <div class="impact-vs">vs</div>
+        <div class="impact-side impact-side-hl">
+          <span class="impact-num">USD 500<small>/mes</small></span>
+          <span class="impact-desc">LeadHunter, suscripción completa</span>
+        </div>
+      </div>
+      <p class="impact-close">10 veces menos que armar el equipo &mdash; y cubre 24 horas, todos los días, sin gestionar gente.</p>
+    </div>
+  </section>
+
+  <!-- ============ CONTROL / CONFIANZA ============ -->
+  <section class="trust" id="control">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-light">Por qué podés dejarlo solo</p>
+      <h2 class="trust-title">No parece un robot porque no actúa como uno</h2>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card">
+        <h4>Cadencia con variación aleatoria</h4>
+        <p>Nunca manda a intervalos fijos: cada contacto sale con un margen de minutos al azar.</p>
+      </div>
+      <div class="trust-card">
+        <h4>Ventana horaria</h4>
+        <p>Solo actúa de lunes a viernes de 9 a 19 hs y sábados a la mañana, como una persona.</p>
+      </div>
+      <div class="trust-card">
+        <h4>Tope diario de contactos</h4>
+        <p>Nunca satura la cuenta ni se pasa del volumen configurado en Ajustes.</p>
+      </div>
+      <div class="trust-card">
+        <h4>Tope de gasto</h4>
+        <p>Corta antes de exceder el presupuesto configurado, sin sorpresas a fin de mes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PREGUNTAS FRECUENTES ============ -->
+  <section class="faq" id="faq">
+    <div class="section-head">
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2>Antes de que preguntes</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>
+          ¿Es seguro para mi cuenta de LinkedIn?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Sí. La cadencia varía al azar entre 20 y 40 minutos entre invitación e invitación, solo actúa de lunes a viernes de 9 a 19 hs (y sábados a la mañana), y nunca supera el tope diario de contactos que configurás en Ajustes. No manda mensajes en bloque ni a intervalos fijos, que es lo que delata a un bot.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          ¿Funciona sin que yo intervenga en nada?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Sí, busca, contacta, conversa, hace seguimiento y agenda solo. Te busca únicamente en dos casos: cuando el prospecto pregunta algo que merece una respuesta humana &mdash;precio, contrato&mdash; o cuando ya hay una reunión confirmada en tu calendario.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          ¿Qué pasa si el agente comete un error?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Cada semana revisa sus propias conversaciones, detecta los patrones que no funcionaron &mdash;nunca un caso aislado, siempre evidencia repetida&mdash; y ajusta su guion de venta solo. Podés ver el antes y el después de cada cambio.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          ¿Cuánto cuesta?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>USD 500 por mes, suscripción completa: sin costos ocultos ni cargo extra por mensaje enviado.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          ¿Sirve para cualquier rubro?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Está pensado para negocios B2B que prospectan a través de LinkedIn. La oferta, el nicho y el idioma se cambian desde Ajustes, sin tocar código: cambiás de rubro editando un formulario, no pidiendo un desarrollo.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>
+          ¿Cuánto tarda en empezar a funcionar?
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Minutos. Configurás tu oferta y tu nicho desde Ajustes y arranca a buscar y contactar solo, sin instalar nada de tu lado.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ CTA FINAL ============ -->
+  <section class="cta-final" id="cta-final">
+    <div class="cta-card">
+      <p class="eyebrow eyebrow-light">Probalo ahora</p>
+      <h2>Dejá que LeadHunter prospecte por vos</h2>
+      <p>Entrá al panel, mirá el circuito completo y descubrí cómo prospectaría para tu negocio.</p>
+      <a href="#recorrido" class="btn btn-primary">
+        Ver la app por dentro
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="#top" class="logo logo-footer">
+      <span class="logo-text">Lead<span class="logo-thin">Hunter</span></span>
+    </a>
+    <p class="footer-note">Demo comercial &mdash; todos los nombres, empresas y conversaciones son ilustrativos.</p>
+    <div class="footer-rule"></div>
+    <div class="sello">
+      <svg width="36" height="36" viewBox="0 0 512 512" aria-hidden="true"><use href="#isotipo-ingenieria"/></svg>
+      <div class="sello-text">
+        <div>Ingenier<span>IA</span></div>
+        <small>Powered by HCG</small>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
